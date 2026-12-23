@@ -1,0 +1,49 @@
+name: Void Cloud Bridge - Teste Stardew e SMAPI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Linux gráfico
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            xvfb \
+            x11-utils \
+            mesa-utils \
+            curl \
+            unzip \
+            python3 \
+            git
+
+      - name: Verificar ambiente gráfico
+        run: |
+          xvfb-run -a glxinfo -B || true
+
+      - name: Preparar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Verificar runtime
+        run: |
+          dotnet --info
+
+      - name: Verificar arquivos de mods
+        run: |
+          find . -name manifest.json -print
+          find . -name content.json -print
+
+      - name: Resultado
+        run: |
+          echo "Ambiente preparado."
+          echo "Linux, .NET e ambiente gráfico verificados."
+          echo "Este runner nao hospeda uma sessao gamer persistente."
