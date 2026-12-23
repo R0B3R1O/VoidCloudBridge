@@ -1,0 +1,35 @@
+name: Void Cloud Bridge - Teste de Ambiente
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Verificar ambiente Linux
+        run: |
+          echo "Void Cloud Bridge"
+          echo "Sistema:"
+          uname -a
+          echo "CPU:"
+          nproc
+          echo "Memoria:"
+          free -h
+          echo "Armazenamento:"
+          df -h /
+
+      - name: Verificar ferramentas
+        run: |
+          python3 --version
+          git --version
+          curl --version
+
+      - name: Resultado
+        run: echo "Ambiente remoto preparado com sucesso!"
