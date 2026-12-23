@@ -1,4 +1,4 @@
-name: Void Cloud Bridge - Teste de Ambiente
+name: Void Cloud Bridge - Diagnostico Remoto
 
 on:
   workflow_dispatch:
@@ -6,30 +6,63 @@ on:
     branches: [main]
 
 jobs:
-  prepare:
+  diagnose:
     runs-on: ubuntu-latest
 
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Verificar ambiente Linux
+      - name: Diagnosticar maquina remota
         run: |
-          echo "Void Cloud Bridge"
-          echo "Sistema:"
-          uname -a
-          echo "CPU:"
-          nproc
-          echo "Memoria:"
-          free -h
-          echo "Armazenamento:"
-          df -h /
+          mkdir -p diagnostico
+          {
+            echo "=== VOID CLOUD BRIDGE ==="
+            date -u
+            echo
+            echo "=== SISTEMA ==="
+            uname -a
+            cat /etc/os-release
+            echo
+            echo "=== ARQUITETURA ==="
+            uname -m
+            echo
+            echo "=== PROCESSADOR ==="
+            lscpu
+            echo
+            echo "=== MEMORIA RAM ==="
+            free -h
+            cat /proc/meminfo
+            echo
+            echo "=== ARMAZENAMENTO ==="
+            df -h
+            echo
+            echo "=== GPU ==="
+            if command -v lspci >/dev/null 2>&1; then
+              lspci | grep -Ei 'vga|3d|display' || true
+            else
+              echo "lspci nao instalado"
+            fi
+            if command -v nvidia-smi >/dev/null 2>&1; then
+              nvidia-smi
+            else
+              echo "nvidia-smi nao disponivel"
+            fi
+            echo
+            echo "=== FERRAMENTAS ==="
+            python3 --version
+            git --version
+            curl --version
+            echo
+            echo "=== AMBIENTE GITHUB ==="
+            echo "Runner: $RUNNER_NAME"
+            echo "Sistema: $RUNNER_OS"
+            echo "Arquitetura: $RUNNER_ARCH"
+          } | tee diagnostico/relatorio.txt
 
-      - name: Verificar ferramentas
-        run: |
-          python3 --version
-          git --version
-          curl --version
-
-      - name: Resultado
-        run: echo "Ambiente remoto preparado com sucesso!"
+      - name: Salvar relatorio
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoidCloudBridge-Diagnostico
+          path: diagnostico/relatorio.txt
+          retention-days: 7
