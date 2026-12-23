@@ -1,0 +1,53 @@
+name: Void Cloud - Stardew SMAPI Real Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  game-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Preparar Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb curl unzip wget \
+            libfreetype6 libopenal1 libSDL2-2.0-0 \
+            libgl1-mesa-dri libglu1-mesa
+
+      - name: Instalar SteamCMD
+        run: |
+          mkdir -p ~/steamcmd
+          cd ~/steamcmd
+          wget https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf steamcmd_linux.tar.gz
+
+      - name: Tentar baixar Stardew Valley
+        run: |
+          mkdir -p ~/stardew
+          ~/steamcmd/steamcmd.sh \
+            +force_install_dir ~/stardew \
+            +login anonymous \
+            +app_update 413150 validate \
+            +quit
+
+      - name: Verificar arquivos do jogo
+        run: |
+          find ~/stardew -iname "StardewValley" \
+            -o -iname "Stardew Valley.exe"
+
+      - name: Baixar SMAPI
+        run: |
+          wget -O smapi.zip \
+            https://github.com/Pathoschild/SMAPI/releases/download/4.5.2/SMAPI-4.5.2.zip
+          unzip -o smapi.zip -d smapi
+
+      - name: Verificar instalador SMAPI
+        run: |
+          ls -la smapi
+          find smapi -iname "*Installer*"
+
+      - name: Resultado
+        run: |
+          echo "Teste de download do Stardew e preparação SMAPI concluído."
